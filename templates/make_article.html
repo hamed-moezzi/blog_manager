@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+	<link rel="stylesheet" href="{{url_for('static', filename='style_1.css')}}"/>
+	<meta name="viewport" content="width=device-width,initial-scale=1.0">
 	<meta charset="UTF-8">
 	<title>make articles</title>
 </head>
@@ -8,11 +10,21 @@
 	<p>{{User}}</p>
 	<form action="{{url_for('make_article')}}" method="POST">
 
+	
+		<label for="title">title</label>
+		<input type="text" id="title" name="title_f">
+
+		<br>
+		<br>
+		
+
 		<label for="content">content:</label>
 		<input type="text" id="content" name="content_f">
 
-		<label for="title">title</label>
-		<input type="text" id="title" name="title_f">
+		<br>
+		<br>
+		
+
 
 		<button type="submit">submit</button>
 

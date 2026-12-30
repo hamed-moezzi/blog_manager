@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<link rel="stylesheet" href="{{url_for('static', filename='style_1.css')}}"/>
+	<meta name="viewport" content="width=device-width,initial-scale=1.0">
+	<meta charset="UTF-8">
+	<title>articals</title>
+<meta charset="UTF-8">
+	<title></title>
+</head>
+<body>
+	<p>your articals are here:</p>
+	<br>
+	<br>
+	{% for article in articles %}
+
+	<h2>{{ article.title }}</h2>
+
+	<p>{{ article.content }}</p>
+
+	<small>Author: {{ article.username }}</small>
+
+	{% endfor %}
+</body>
+</html>

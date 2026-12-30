@@ -9,17 +9,18 @@ app = Flask(__name__)
 init_db()
 app.secret_key = "SECRET_KEY"
 
+
+"""
+
+################################################################################################
+#                                        routes                                                #
+################################################################################################
+
+"""
+
 @app.route("/")
 def index():
-    
-    connection = get_db_connection()
-
-    try:
-        articles = connection.execute("SELECT articles.id, articles.title, articles.content, users.username FROM articles JOIN users ON articles.user_id = users.id").fetchall()
-        return render_template("index.html", articles = articles)
-    finally:
-        connection.close()
-
+       return render_template("index.html")
 
 
 @app.route("/sign_in")
@@ -84,8 +85,10 @@ def make_article():
 
     try:
         connection.execute("INSERT INTO articles (title, content, user_id) VALUES (?, ?, ?)", (title, content, user_id))
+        articles = connection.execute("SELECT articles.id, articles.title, articles.content, users.username FROM articles JOIN users ON articles.user_id = users.id").fetchall()
+  
         connection.commit()
-        return "articles created successfuly."
+        return render_template("articals.html", articles = articles)
     finally:
         connection.close()
 

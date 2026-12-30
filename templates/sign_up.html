@@ -3,6 +3,13 @@
 <head>
 	<meta charset="UTF-8">
 	<title>sign_up</title>
+	<link rel="stylesheet" href="{{url_for('static', filename='style_1.css')}}"/>
+	<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+
+
+
+
 </head>
 <body>
 	<form action="{{url_for('make_sign_up')}}" method="POST">
@@ -15,12 +22,21 @@
 		<label for="user">username:</label>
 		<input type="text" id="user" name="username_f">
 
+		<br>
+		<br>
+
 		<label for="pass">password:</label>
 		<input type="password" id="pass" name="password_f">
+
+		<br>
+		<br>
+		
 		
 		<label for="emial">emial:</label>
 		<input type="text" id="emial" name="email_f">
-		
+
+		<br>
+		<br>
 
 		<button type="sumbmit">sumbmit</button>
 
