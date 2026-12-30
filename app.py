@@ -88,7 +88,7 @@ def make_article():
         articles = connection.execute("SELECT articles.id, articles.title, articles.content, users.username FROM articles JOIN users ON articles.user_id = users.id").fetchall()
   
         connection.commit()
-        return render_template("articals.html", articles = articles)
+        return render_template("articls.html", articles = articles)
     finally:
         connection.close()
 
