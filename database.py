@@ -14,9 +14,9 @@ def init_db():
         connection.execute("""
         CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY,
-        username TEXT NOT NULL,
-        email TEXT NOT NULL UNIQUE,
-        password_hash TEXT NOT NULL
+        username TEXT NOT NULL CHECK (length(trim(username)) > 0),
+        email TEXT NOT NULL UNIQUE CHECK (length(trim(email)) > 0),
+        password_hash TEXT NOT NULL CHECK (lingth(trim(password_hash)) > 0)
         )
         """)
         connection.execute("""

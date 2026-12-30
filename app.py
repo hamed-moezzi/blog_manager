@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, flash
 from database import get_db_connection, init_db
 from config import SECRET_KEY
 import sqlite3
@@ -46,7 +46,7 @@ def make_sign_up():
     try:
         connection.execute("INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)", (username, email, password_hash))
         connection.commit()
-        return "reginsteration successful!"
+        return render_template("sign_in.html") 
 
     except sqlite3.IntegrityError:
         return "this email already registered."
@@ -68,6 +68,7 @@ def check_sign_in():
 
         if user and check_password_hash(user["password_hash"], password):
             session["user_id"] = user["id"]
+            session["username"] = user["username"]
             return render_template("make_article.html", User = user["id"])
         return "username or password is incorrect."
     finally:
@@ -84,14 +85,74 @@ def make_article():
     connection = get_db_connection()
 
     try:
-        connection.execute("INSERT INTO articles (title, content, user_id) VALUES (?, ?, ?)", (title, content, user_id))
-        articles = connection.execute("SELECT articles.id, articles.title, articles.content, users.username FROM articles JOIN users ON articles.user_id = users.id").fetchall()
-  
+        connection.execute("""INSERT INTO articles (title, content, user_id) VALUES
+                           (?, ?, ?)""",
+                           (title, content, user_id)
+                           )
         connection.commit()
-        return render_template("articls.html", articles = articles)
+        return redirect("/articles")
     finally:
         connection.close()
 
+
+@app.route("/delete_article/<int:article_id>", methods = ["POST"])
+def delete_article(article_id):
+    user_id = session.get("user_id")
+    if user_id is None:
+        return redirect("/login")
+    delete = delete_article(article_id, user_id)
+    print(delete)
+    print(type(delete))
+    print(user_id, article_id)
+    if delete :
+        flash("article deleted successfully.")
+    else:
+        flash("article not found or access denied.")
+    return redirect("/articles")
+
+@app.route("/articles")
+def articles():
+    user_id = session["user_id"]
+    user = session["username"]
+    articles = get_user_articles(user_id)
+    return render_template("articls.html", articles = articles, user = user)
+"""
+#########################################################
+#                    functions                          #
+#########################################################
+"""
+def get_user_articles(user_id):
+    """ This function gets users articles. """
+
+    connection = get_db_connection()
+    try:
+        articles = connection.execute("""
+        SELECT * FROM articles
+        WHERE user_id = ?
+        ORDER BY created_at DESC
+                           """,
+                                      (user_id,)
+                                      ).fetchall()
+        return articles
+    finally:
+        connection.close()
+
+def delete_article(article_id, user_id):
+    connection = get_db_connection()
+    try:
+        cursor = connection.execute("""
+        DELETE FROM articles
+        WHERE id = ? AND user_id = ?
+                                     """,
+                                     (article_id, user_id)
+                                     )
+        connection.commit()
+        return cursor.rowcount > 0
+    finally:
+        connection.close()
+
+def edit_article():
+    pass
 
 if __name__ == "__main__":
     app.run(debug = True)

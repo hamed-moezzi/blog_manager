@@ -9,7 +9,7 @@
 	<title></title>
 </head>
 <body>
-	<p>your articals are here:</p>
+	<p>your articles are here:</p>
 	<br>
 	<br>
 	{% for article in articles %}
@@ -18,7 +18,16 @@
 
 	<p>{{ article.content }}</p>
 
-	<small>Author: {{ article.username }}</small>
+	<small>Author: {{ user }}</small>
+	<small>
+
+		<form action="{{ url_for('delete_article', article_id = article['id']) }}" method="POST">
+
+			<button type="submit">delete</button>
+
+		</form> 
+
+	</small>
 
 	{% endfor %}
 </body>
