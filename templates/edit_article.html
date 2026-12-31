@@ -7,7 +7,7 @@
 	<title>edit_article</title>
 </head>
 <body>
-	<form action="{{ url_for('update_article', article_id = article['id'])  }}" method="POST">
+	<form action="{{ url_for('update_article_route', article_id = article['id'])  }}" method="POST">
 		
 		<label for="title">edit title</label>
 		<input type="text" id="title" name="title" value="{{ article['title']}}" required>

@@ -96,11 +96,11 @@ def make_article():
 
 
 @app.route("/delete_article/<int:article_id>", methods = ["POST"])
-def delete_article(article_id):
+def delete_article_route(article_id):
     user_id = session.get("user_id")
     if user_id is None:
         return redirect("/login")
-    delete = delete_article(article_id, user_id)
+    delete = delete_article_db(article_id, user_id)
     if delete :
         flash("article deleted successfully.")
     else:
@@ -108,7 +108,7 @@ def delete_article(article_id):
     return redirect("/articles")
 
 @app.route("/edit_article/<int:article_id>", methods = ["POST"])
-def edit_article(article_id):
+def edit_article_route(article_id):
     user_id = session["user_id"]
     article_id = article_id
     article = get_article(article_id, user_id)
@@ -116,13 +116,13 @@ def edit_article(article_id):
     return render_template("edit_article.html", article = article)
 
 @app.route("/update_article/<int:article_id>", methods = ["POST"])
-def update_article(article_id):
+def update_article_route(article_id):
     title = request.form.get("title")
     content = request.form.get("content")
     user_id = session["user_id"]
     if user_id is None:
         return redirect("/login")
-    update_article(article_id, user_id, title, content)
+    update_article_db(article_id, user_id, title, content)
     return redirect("/articles")
 
 @app.route("/articles")
@@ -165,7 +165,7 @@ def get_article(article_id, user_id):
         connection.close()
 
 
-def delete_article(article_id, user_id):
+def delete_article_db(article_id, user_id):
     connection = get_db_connection()
     try:
         cursor = connection.execute("""
@@ -179,7 +179,7 @@ def delete_article(article_id, user_id):
     finally:
         connection.close()
 
-def update_article(article_id, user_id, title, content):
+def update_article_db(article_id, user_id, title, content):
     connection = get_db_connection()
     try:
         cursor = connection.execute("""
