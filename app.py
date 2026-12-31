@@ -101,27 +101,40 @@ def delete_article(article_id):
     if user_id is None:
         return redirect("/login")
     delete = delete_article(article_id, user_id)
-    print(delete)
-    print(type(delete))
-    print(user_id, article_id)
     if delete :
         flash("article deleted successfully.")
     else:
         flash("article not found or access denied.")
     return redirect("/articles")
 
+@app.route("/edit_article/<int:article_id>", methods = ["POST"])
+def edit_article(article_id):
+    user_id = session["user_id"]
+    article_id = article_id
+    article = get_article(article_id, user_id)
+
+    return render_template("edit_article.html", article = article)
+
+@app.route("/update_article/<int:article_id>", methods = ["POST"])
+def update_article(article_id):
+    title = request.form.get("title")
+    content = request.form.get("content")
+    user_id = session["user_id"]
+    update_article(article_id, user_id, title, content)
+    return redirect("/articles")
+
 @app.route("/articles")
 def articles():
     user_id = session["user_id"]
     user = session["username"]
-    articles = get_user_articles(user_id)
+    articles = get_all_articles(user_id)
     return render_template("articls.html", articles = articles, user = user)
 """
 #########################################################
 #                    functions                          #
 #########################################################
 """
-def get_user_articles(user_id):
+def get_all_articles(user_id):
     """ This function gets users articles. """
 
     connection = get_db_connection()
@@ -137,6 +150,19 @@ def get_user_articles(user_id):
     finally:
         connection.close()
 
+def get_article(article_id, user_id):
+    connection = get_db_connection()
+    try:
+        article = connection.execute("""
+        SELECT * FROM articles
+        WHERE id = ? AND user_id = ?
+                                    """,(article_id, user_id)
+                                    ).fetchone()
+        return article
+    finally:
+        connection.close()
+
+
 def delete_article(article_id, user_id):
     connection = get_db_connection()
     try:
@@ -151,8 +177,21 @@ def delete_article(article_id, user_id):
     finally:
         connection.close()
 
-def edit_article():
-    pass
+def update_article(article_id, user_id, title, content):
+    connection = get_db_connection()
+    try:
+        cursor = connection.execute("""
+        UPDATE articles
+        set title = ?, content = ?
+        WHERE id = ? AND user_id = ?
+                                    """,
+                                    (title, content, article_id, user_id)
+                                    )
+        connection.commit()
+        return cursor.rowcount > 0
+    finally:
+        connection.close()
+
 
 if __name__ == "__main__":
     app.run(debug = True)

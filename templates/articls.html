@@ -29,6 +29,12 @@
 
 	</small>
 
+	<small>
+		<form action="{{ url_for('edit_article', article_id = article['id']) }}" method="POST">
+			<button type="submit">edit</button>
+		</form>
+	</small>
+
 	{% endfor %}
 </body>
 </html>
