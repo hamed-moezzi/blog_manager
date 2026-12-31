@@ -7,7 +7,7 @@ from werkzeug.security import (generate_password_hash, check_password_hash)
 
 app = Flask(__name__)
 init_db()
-app.secret_key = "SECRET_KEY"
+app.secret_key = SECRET_KEY
 
 
 """
@@ -70,8 +70,8 @@ def check_sign_in():
             session["user_id"] = user["id"]
             session["username"] = user["username"]
             return render_template("make_article.html", User = user["id"])
-        return redirect(url_for("sign_in"))
         flash("username or password incorrect.")
+        return redirect(url_for("sign_in"))
     finally:
         connection.close()
 
@@ -81,19 +81,21 @@ def make_article():
     
     title = request.form.get("title_f")
     content = request.form.get("content_f")
-    user_id = session["user_id"]
+    user_id = session.get("user_id")
 
-    connection = get_db_connection()
-
-    try:
-        connection.execute("""INSERT INTO articles (title, content, user_id) VALUES
-                           (?, ?, ?)""",
-                           (title, content, user_id)
-                           )
-        connection.commit()
-        return redirect(url_for("articles"))
-    finally:
-        connection.close()
+    if session.get("user_id"):
+        connection = get_db_connection()
+        try:
+            connection.execute("""INSERT INTO articles (title, content, user_id) VALUES
+                               (?, ?, ?)""",
+                               (title, content, user_id)
+                               )
+            connection.commit()
+            return redirect(url_for("articles"))
+        finally:
+            connection.close()
+    else:
+        return redirect(url_for("sign_in"))
 
 
 @app.route("/delete_article/<int:article_id>", methods = ["POST"])
@@ -110,7 +112,7 @@ def delete_article_route(article_id):
 
 @app.route("/edit_article/<int:article_id>", methods = ["GET"])
 def edit_article_route(article_id):
-    user_id = session["user_id"]
+    user_id = session.get("user_id")
     if user_id is None:
         return redirect(url_for("sign_in"))
     article = get_article(article_id, user_id)
@@ -123,7 +125,7 @@ def edit_article_route(article_id):
 def update_article_route(article_id):
     title = request.form.get("title")
     content = request.form.get("content")
-    user_id = session["user_id"]
+    user_id = session.get("user_id")
     if user_id is None:
         return redirect(url_for("sign_in"))
     update = update_article_db(article_id, user_id, title, content)
@@ -135,8 +137,8 @@ def update_article_route(article_id):
 
 @app.route("/articles")
 def articles():
-    user_id = session["user_id"]
-    user = session["username"]
+    user_id = session.get("user_id")
+    user = session.get("username")
     articles = get_all_articles(user_id)
     return render_template("articls.html", articles = articles, user = user)
 """
