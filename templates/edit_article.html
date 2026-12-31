@@ -7,6 +7,7 @@
 	<title>edit_article</title>
 </head>
 <body>
+	<div class="container">
 	<form action="{{ url_for('update_article_route', article_id = article['id'])  }}" method="POST">
 		
 		<label for="title">edit title</label>
@@ -23,5 +24,6 @@
 
 		<button type="submit">save changes</button>
 	</form>
+	</div>
 </body>
 </html>

@@ -12,34 +12,36 @@
 
 </head>
 <body>
-	<form action="{{url_for('make_sign_up')}}" method="POST">
+	<div class="container">
+		<h2>sign up</h2>
+		<form action="{{url_for('make_sign_up')}}" method="POST">
 
-		<p>enter your informations:</p>
 
-		<br>
-		<br>
-		
-		<label for="user">username:</label>
-		<input type="text" id="user" name="username_f">
+			<br>
+			<br>
+			
+			<label for="user">username:</label>
+			<input type="text" id="user" name="username_f">
 
-		<br>
-		<br>
+			<br>
+			<br>
 
-		<label for="pass">password:</label>
-		<input type="password" id="pass" name="password_f">
+			<label for="pass">password:</label>
+			<input type="password" id="pass" name="password_f">
 
-		<br>
-		<br>
-		
-		
-		<label for="emial">emial:</label>
-		<input type="text" id="emial" name="email_f">
+			<br>
+			<br>
+			
+			
+			<label for="emial">emial:</label>
+			<input type="text" id="emial" name="email_f">
 
-		<br>
-		<br>
+			<br>
+			<br>
 
-		<button type="sumbmit">sumbmit</button>
+			<button type="sumbmit">sumbmit</button>
 
-	</form>
+		</form>
+	</div>
 </body>
 </html>

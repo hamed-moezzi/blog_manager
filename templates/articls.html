@@ -9,32 +9,34 @@
 	<title></title>
 </head>
 <body>
-	<p>your articles are here:</p>
-	<br>
-	<br>
-	{% for article in articles %}
+	<div class="container">
+		<p>your articles are here:</p>
+		<br>
+		<br>
+		{% for article in articles %}
 
-	<h2>{{ article.title }}</h2>
+		<h2>{{ article.title }}</h2>
 
-	<p>{{ article.content }}</p>
+		<p>{{ article.content }}</p>
 
-	<small>Author: {{ user }}</small>
-	<small>
+		<small>Author: {{ user }}</small>
+		<small>
 
-		<form action="{{ url_for('delete_article_route', article_id = article['id']) }}" method="POST">
+			<form action="{{ url_for('delete_article_route', article_id = article['id']) }}" method="POST">
 
-			<button type="submit">delete</button>
+				<button type="submit">delete</button>
 
-		</form> 
+			</form> 
 
-	</small>
+		</small>
 
-	<small>
-		<form action="{{ url_for('edit_article_route', article_id = article['id']) }}" method="GET">
-			<button type="submit">edit</button>
-		</form>
-	</small>
+		<small>
+			<form action="{{ url_for('edit_article_route', article_id = article['id']) }}" method="GET">
+				<button type="submit">edit</button>
+			</form>
+		</small>
 
-	{% endfor %}
+		{% endfor %}
+	</div>
 </body>
 </html>
