@@ -70,7 +70,8 @@ def check_sign_in():
             session["user_id"] = user["id"]
             session["username"] = user["username"]
             return render_template("make_article.html", User = user["id"])
-        return "username or password is incorrect."
+        return redirect(url_for("sign_in"))
+        flash("username or password incorrect.")
     finally:
         connection.close()
 
