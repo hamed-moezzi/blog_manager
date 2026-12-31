@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+	<link rel="stylesheet" href="{{url_for('static', filename='style_1.css')}}"/>
+	<meta name="viewport" content="width=device-width,initial-scale=1.0">
 	<meta charset="UTF-8">
-	<title></title>
+	<title>edit_article</title>
 </head>
 <body>
 	<form action="{{ url_for('update_article', article_id = article['id'])  }}" method="POST">
@@ -10,11 +12,16 @@
 		<label for="title">edit title</label>
 		<input type="text" id="title" name="title" value="{{ article['title']}}" required>
 
+		<br>
+		<br>
+
 		<label for="content">edit content</label>
+		<br>
 		<textarea id="content" name="content" cols="30" rows="10" required>{{ article['content'] }}</textarea>
+
+		<br>
 
 		<button type="submit">save changes</button>
 	</form>
-	<p>{{article.title , article.content}}</p>
 </body>
 </html>

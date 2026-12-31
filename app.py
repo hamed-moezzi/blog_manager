@@ -120,6 +120,8 @@ def update_article(article_id):
     title = request.form.get("title")
     content = request.form.get("content")
     user_id = session["user_id"]
+    if user_id is None:
+        return redirect("/login")
     update_article(article_id, user_id, title, content)
     return redirect("/articles")
 
