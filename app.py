@@ -99,7 +99,7 @@ def make_article():
 def delete_article_route(article_id):
     user_id = session.get("user_id")
     if user_id is None:
-        return redirect(url_for("login"))
+        return redirect(url_for("sign_in"))
     delete = delete_article_db(article_id, user_id)
     if delete :
         flash("article deleted successfully.")
@@ -107,11 +107,14 @@ def delete_article_route(article_id):
         flash("article not found or access denied.")
     return redirect(url_for("articles"))
 
-@app.route("/edit_article/<int:article_id>", methods = ["POST"])
+@app.route("/edit_article/<int:article_id>", methods = ["GET"])
 def edit_article_route(article_id):
     user_id = session["user_id"]
-    article_id = article_id
+    if user_id is None:
+        return redirect(url_for("sign_in"))
     article = get_article(article_id, user_id)
+    if article is None:
+        return redirect(url_for("articles"))
 
     return render_template("edit_article.html", article = article)
 
@@ -121,7 +124,7 @@ def update_article_route(article_id):
     content = request.form.get("content")
     user_id = session["user_id"]
     if user_id is None:
-        return redirect(url_for("login"))
+        return redirect(url_for("sign_in"))
     update_article_db(article_id, user_id, title, content)
     return redirect(url_for("articles"))
 
