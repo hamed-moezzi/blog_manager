@@ -90,7 +90,7 @@ def make_article():
                            (title, content, user_id)
                            )
         connection.commit()
-        return redirect("/articles")
+        return redirect(url_for("articles"))
     finally:
         connection.close()
 
@@ -99,13 +99,13 @@ def make_article():
 def delete_article_route(article_id):
     user_id = session.get("user_id")
     if user_id is None:
-        return redirect("/login")
+        return redirect(url_for("login"))
     delete = delete_article_db(article_id, user_id)
     if delete :
         flash("article deleted successfully.")
     else:
         flash("article not found or access denied.")
-    return redirect("/articles")
+    return redirect(url_for("articles"))
 
 @app.route("/edit_article/<int:article_id>", methods = ["POST"])
 def edit_article_route(article_id):
@@ -121,9 +121,9 @@ def update_article_route(article_id):
     content = request.form.get("content")
     user_id = session["user_id"]
     if user_id is None:
-        return redirect("/login")
+        return redirect(url_for("login"))
     update_article_db(article_id, user_id, title, content)
-    return redirect("/articles")
+    return redirect(url_for("articles"))
 
 @app.route("/articles")
 def articles():
