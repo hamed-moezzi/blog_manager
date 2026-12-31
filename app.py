@@ -125,7 +125,11 @@ def update_article_route(article_id):
     user_id = session["user_id"]
     if user_id is None:
         return redirect(url_for("sign_in"))
-    update_article_db(article_id, user_id, title, content)
+    update = update_article_db(article_id, user_id, title, content)
+    if update:
+        flash("article updated successfully.")
+    else:
+        flash("article not found or access denied.")
     return redirect(url_for("articles"))
 
 @app.route("/articles")
