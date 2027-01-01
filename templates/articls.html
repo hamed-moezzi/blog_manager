@@ -23,7 +23,7 @@
 		<small>
 
 			<form action="{{ url_for('delete_article_route', article_id = article['id']) }}" method="POST">
-
+				<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 				<button type="submit">delete</button>
 
 			</form> 
@@ -32,11 +32,21 @@
 
 		<small>
 			<form action="{{ url_for('edit_article_route', article_id = article['id']) }}" method="GET">
+				<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 				<button type="submit">edit</button>
 			</form>
 		</small>
 
 		{% endfor %}
+
+		<form action="{{ url_for('logout') }}", method="POST">
+			<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+			<button type="submit">logout</button>
+		</form>
+		<form action="{{ url_for('article_path')  }}">
+			<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+			<button type="submit">make new article</button>
+		</form>
 	</div>
 </body>
 </html>

@@ -16,7 +16,7 @@ def init_db():
         id INTEGER PRIMARY KEY,
         username TEXT NOT NULL CHECK (length(trim(username)) > 0),
         email TEXT NOT NULL UNIQUE CHECK (length(trim(email)) > 0),
-        password_hash TEXT NOT NULL CHECK (lingth(trim(password_hash)) > 0)
+        password_hash TEXT NOT NULL CHECK (length(trim(password_hash)) > 0)
         )
         """)
         connection.execute("""

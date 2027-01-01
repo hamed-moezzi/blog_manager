@@ -13,6 +13,7 @@
 		<br>
 		
 		<form action="{{url_for('check_sign_in')}}" method="POST">
+			<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
 			<label for="user">username:</label>
 			<input type="text" id="user" name="username_f">

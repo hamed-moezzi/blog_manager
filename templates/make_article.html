@@ -11,14 +11,16 @@
 	<p>{{User}}</p>
 
 	<form action="{{url_for('articles')}}">
+		<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 		<button type="submit">all articles</button>
 	</form>
 
 	<form action="{{url_for('make_article')}}" method="POST">
+		<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
 	
 		<label for="title">title</label>
-		<input type="text" id="title" name="title_f">
+		<input type="text" id="title" name="title_f" required>
 
 		<br>
 		<br>

@@ -1,13 +1,14 @@
+from flask_wtf.csrf import CSRFProtect
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from database import get_db_connection, init_db
 from config import SECRET_KEY
 import sqlite3
 from werkzeug.security import (generate_password_hash, check_password_hash)
 
-
 app = Flask(__name__)
 init_db()
 app.secret_key = SECRET_KEY
+csrf = CSRFProtect(app)
 
 
 """
@@ -31,6 +32,11 @@ def sign_in():
 def sign_up():
     return render_template("sign_up.html")
 
+@app.route("/logout", methods = ["POST"])
+def logout():
+    session.clear()
+    flash("successfully quit!")
+    return redirect(url_for("sign_in"))
 
 
 @app.route("/make_sign_up", methods = ["POST"])
@@ -69,33 +75,31 @@ def check_sign_in():
         if user and check_password_hash(user["password_hash"], password):
             session["user_id"] = user["id"]
             session["username"] = user["username"]
-            return render_template("make_article.html", User = user["id"])
+            return redirect(url_for("articles"))
         flash("username or password incorrect.")
         return redirect(url_for("sign_in"))
     finally:
         connection.close()
 
+@app.route("/article_path")
+def article_path():
+    user = session["user_id"]
+    return render_template("make_article.html", User = user)
 
 @app.route("/make_article", methods = ["POST"])
 def make_article():
     
-    title = request.form.get("title_f")
-    content = request.form.get("content_f")
+    title = request.form.get("title_f").strip()
+    content = request.form.get("content_f").strip()
     user_id = session.get("user_id")
+    
+    if not title or not content:
+        flash("عنوان و محتوای مقاله نباید خالی باشد.")
+        return redirect(url_for("articles"))
 
-    if session.get("user_id"):
-        connection = get_db_connection()
-        try:
-            connection.execute("""INSERT INTO articles (title, content, user_id) VALUES
-                               (?, ?, ?)""",
-                               (title, content, user_id)
-                               )
-            connection.commit()
-            return redirect(url_for("articles"))
-        finally:
-            connection.close()
-    else:
-        return redirect(url_for("sign_in"))
+    if user_id is not None:
+        make_article_db(user_id, title, content)
+        return redirect(url_for("articles"))
 
 
 @app.route("/delete_article/<int:article_id>", methods = ["POST"])
@@ -141,6 +145,13 @@ def articles():
     user = session.get("username")
     articles = get_all_articles(user_id)
     return render_template("articls.html", articles = articles, user = user)
+
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template("404.html"), 404
+@app.errorhandler(500)
+def internall_server_error(error):
+    return render_template("500.html"), 500
 """
 #########################################################
 #                    functions                          #
@@ -201,8 +212,23 @@ def update_article_db(article_id, user_id, title, content):
                                     )
         connection.commit()
         return cursor.rowcount > 0
+    except Exception:
+        connection.rollback()
+        raise
     finally:
         connection.close()
+
+def make_article_db(user_id, title, content):
+    connection = get_db_connection()
+    try:
+        connection.execute("""INSERT INTO articles (title, content, user_id) VALUES
+                           (?, ?, ?)""",
+                           (title, content, user_id)
+                           )
+        connection.commit()
+    finally:
+        connection.close()
+
 
 
 if __name__ == "__main__":
