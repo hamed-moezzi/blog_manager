@@ -1,45 +1,62 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<link rel="stylesheet" href="{{url_for('static', filename='style_1.css')}}"/>
-	<meta name="viewport" content="width=device-width,initial-scale=1.0">
-	<meta charset="UTF-8">
-	<title>make articles</title>
-</head>
-<body>
-	<div class="container">
-	<p>{{User}}</p>
+```html
+{% extends "base.html" %}
 
-	<form action="{{url_for('articles')}}">
-		<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-		<button type="submit">all articles</button>
-	</form>
+{% block title %}Create Article{% endblock %}
 
-	<form action="{{url_for('make_article')}}" method="POST">
-		<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% block content %}
 
-	
-		<label for="title">title</label>
-		<input type="text" id="title" name="title_f" required>
+<div class="container">
 
-		<br>
-		<br>
-		
+    <h2>Create New Article</h2>
 
-		<label for="content">content:</label>
-		<textarea id="content" name="content_f" cols="30" rows="10" required placeholder="write your article..."></textarea>
+    <p>Welcome, {{ session.get('username') }}!</p>
 
-		<br>
-		<br>
-		
+    <p>
+        <a href="{{ url_for('articles') }}">All Articles</a>
+    </p>
 
+    <form action="{{ url_for('make_article') }}" method="POST">
 
-		<button type="submit">submit</button>
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
 
+        <label for="title">Title:</label>
 
+        <input
+            type="text"
+            id="title"
+            name="title_f"
+            maxlength="100"
+            required
+            placeholder="Enter article title..."
+        >
 
-	</form>
+        <br><br>
 
-	</div>
-</body>
-</html>
+        <label for="content">Content:</label>
+
+        <br>
+
+        <textarea
+            id="content"
+            name="content_f"
+            cols="30"
+            rows="10"
+            maxlength="20000"
+            required
+            placeholder="Write your article..."
+        ></textarea>
+
+        <br><br>
+
+        <button type="submit">Create Article</button>
+
+    </form>
+
+</div>
+
+{% endblock %}
+```

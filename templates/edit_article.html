@@ -1,30 +1,62 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<link rel="stylesheet" href="{{url_for('static', filename='style_1.css')}}"/>
-	<meta name="viewport" content="width=device-width,initial-scale=1.0">
-	<meta charset="UTF-8">
-	<title>edit_article</title>
-</head>
-<body>
-	<div class="container">
-	<form action="{{ url_for('update_article_route', article_id = article['id'])  }}" method="POST">
-		
-		<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-		<label for="title">edit title</label>
-		<input type="text" id="title" name="title" value="{{ article['title']}}" required>
+```html
+{% extends "base.html" %}
 
-		<br>
-		<br>
+{% block title %}Edit Article{% endblock %}
 
-		<label for="content">edit content</label>
-		<br>
-		<textarea id="content" name="content" cols="30" rows="10" required>{{ article['content'] }}</textarea>
+{% block content %}
 
-		<br>
+<div class="container">
 
-		<button type="submit">save changes</button>
-	</form>
-	</div>
-</body>
-</html>
+    <h2>Edit Article</h2>
+
+    <form
+        action="{{ url_for('update_article_route', article_id=article['id']) }}"
+        method="POST"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <label for="title">Edit Title:</label>
+
+        <input
+            type="text"
+            id="title"
+            name="title"
+            value="{{ article['title'] }}"
+            maxlength="100"
+            required
+        >
+
+        <br><br>
+
+        <label for="content">Edit Content:</label>
+
+        <br>
+
+        <textarea
+            id="content"
+            name="content"
+            cols="30"
+            rows="10"
+            maxlength="20000"
+            required
+        >{{ article['content'] }}</textarea>
+
+        <br><br>
+
+        <button type="submit">Save Changes</button>
+
+    </form>
+
+    <p>
+        <a href="{{ url_for('articles') }}">Back to Articles</a>
+    </p>
+
+</div>
+
+{% endblock %}
+```

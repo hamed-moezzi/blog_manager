@@ -1,43 +1,56 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<link rel="stylesheet" href="{{url_for('static', filename='style_1.css')}}"/>
-	<meta name="viewport" content="width=device-width,initial-scale=1.0">
-	<meta charset="UTF-8">
-	<title></title>
-</head>
-<body>
-	<div class="container">
-		<h2>sign in</h2>
+```html
+{% extends "base.html" %}
 
-		<br>
-		
-		<form action="{{url_for('check_sign_in')}}" method="POST">
-			<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% block title %}Sign In{% endblock %}
 
-			<label for="user">username:</label>
-			<input type="text" id="user" name="username_f">
+{% block content %}
 
-			<br>
-			<br>
+<div class="auth-container">
 
-			<label for="pass">password:</label>
-			<input type="password" id="pass" name="password_f">
+    <h2>Sign In</h2>
 
-			<br>
-			<br>
+    <form action="{{ url_for('check_sign_in') }}" method="POST">
 
-			<label for="email">email:</label>
-			<input type="text" id="email" name="email_f">
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
 
-			<br>
-			<br>
+        <label for="username">Username:</label>
 
+        <input
+            type="text"
+            id="username"
+            name="username_f"
+            maxlength="50"
+            required
+            autocomplete="username"
+        >
 
+        <br><br>
 
-			<button type="submit">submit</button>
+        <label for="password">Password:</label>
 
-		</form>
-	</div>
-</body>
-</html>
+        <input
+            type="password"
+            id="password"
+            name="password_f"
+            maxlength="128"
+            required
+            autocomplete="current-password"
+        >
+
+        <br><br>
+
+        <button type="submit">Sign In</button>
+
+    </form>
+
+    <p>
+        Don't have an account?
+        <a href="{{ url_for('sign_up') }}">Sign Up</a>
+    </p>
+
+</div>
+
+{% endblock %}
+```

@@ -1,52 +1,79 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<link rel="stylesheet" href="{{url_for('static', filename='style_1.css')}}"/>
-	<meta name="viewport" content="width=device-width,initial-scale=1.0">
-	<meta charset="UTF-8">
-	<title>articals</title>
-<meta charset="UTF-8">
-	<title></title>
-</head>
-<body>
-	<div class="container">
-		<p>your articles are here:</p>
-		<br>
-		<br>
-		{% for article in articles %}
+```html
+{% extends "base.html" %}
 
-		<h2>{{ article.title }}</h2>
+{% block title %}My Articles{% endblock %}
 
-		<p>{{ article.content }}</p>
+{% block content %}
 
-		<small>Author: {{ user }}</small>
-		<small>
+<div class="container">
 
-			<form action="{{ url_for('delete_article_route', article_id = article['id']) }}" method="POST">
-				<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-				<button type="submit">delete</button>
+    <h2>Your Articles</h2>
 
-			</form> 
+    <p>Here are your articles:</p>
 
-		</small>
+    <p>
+        <a href="{{ url_for('article_path') }}">
+            Create New Article
+        </a>
+    </p>
 
-		<small>
-			<form action="{{ url_for('edit_article_route', article_id = article['id']) }}" method="GET">
-				<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-				<button type="submit">edit</button>
-			</form>
-		</small>
+    {% if articles %}
 
-		{% endfor %}
+        {% for article in articles %}
 
-		<form action="{{ url_for('logout') }}", method="POST">
-			<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-			<button type="submit">logout</button>
-		</form>
-		<form action="{{ url_for('article_path')  }}">
-			<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-			<button type="submit">make new article</button>
-		</form>
-	</div>
-</body>
-</html>
+            <article class="article">
+
+                <h2>{{ article['title'] }}</h2>
+
+                <p>{{ article['content'] }}</p>
+
+                <small>
+                    Author: {{ session.get('username') }}
+                </small>
+
+                <br><br>
+
+                <div class="article-actions">
+
+                    <form
+                        action="{{ url_for('delete_article_route', article_id=article['id']) }}"
+                        method="POST"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <button type="submit">Delete</button>
+
+                    </form>
+
+                    <form
+                        action="{{ url_for('edit_article_route', article_id=article['id']) }}"
+                        method="GET"
+                    >
+
+                        <button type="submit">Edit</button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+            <hr>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>You haven't created any articles yet.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+```

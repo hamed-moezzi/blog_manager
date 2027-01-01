@@ -1,48 +1,72 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<title>sign_up</title>
-	<link rel="stylesheet" href="{{url_for('static', filename='style_1.css')}}"/>
-	<meta name="viewport" content="width=device-width,initial-scale=1.0">
+```html
+{% extends "base.html" %}
 
+{% block title %}Sign Up{% endblock %}
 
+{% block content %}
 
+<div class="auth-container">
 
+    <h2>Create Account</h2>
 
-</head>
-<body>
-	<div class="container">
-		<h2>sign up</h2>
-		<form action="{{url_for('make_sign_up')}}" method="POST">
-			<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <form action="{{ url_for('make_sign_up') }}" method="POST">
 
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
 
-			<br>
-			<br>
-			
-			<label for="user">username:</label>
-			<input type="text" id="user" name="username_f">
+        <label for="username">Username:</label>
 
-			<br>
-			<br>
+        <input
+            type="text"
+            id="username"
+            name="username_f"
+            maxlength="50"
+            required
+            autocomplete="username"
+        >
 
-			<label for="pass">password:</label>
-			<input type="password" id="pass" name="password_f">
+        <br><br>
 
-			<br>
-			<br>
-			
-			
-			<label for="emial">emial:</label>
-			<input type="text" id="emial" name="email_f">
+        <label for="email">Email:</label>
 
-			<br>
-			<br>
+        <input
+            type="email"
+            id="email"
+            name="email_f"
+            maxlength="254"
+            required
+            autocomplete="email"
+        >
 
-			<button type="sumbmit">sumbmit</button>
+        <br><br>
 
-		</form>
-	</div>
-</body>
-</html>
+        <label for="password">Password:</label>
+
+        <input
+            type="password"
+            id="password"
+            name="password_f"
+            minlength="8"
+            maxlength="128"
+            required
+            autocomplete="new-password"
+        >
+
+        <br><br>
+
+        <button type="submit">Sign Up</button>
+
+    </form>
+
+    <p>
+        Already have an account?
+        <a href="{{ url_for('sign_in') }}">Sign In</a>
+    </p>
+
+</div>
+
+{% endblock %}
+```

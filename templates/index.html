@@ -1,38 +1,67 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>	
-	<link rel="stylesheet" href="{{url_for('static', filename='style_1.css')}}"/>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width,initial-scale=1.0">
-	<title>index</title>
-</head>
-<body>
-	<div class="container">
-	<p>click on 'login' to enter</p>
+```html
+{% extends "base.html" %}
 
-	<a href="{{url_for('sign_in')}}">login</a>
+{% block title %}Home - Blog Manager{% endblock %}
 
-	<br>
-	<br>
+{% block content %}
 
-	<P>ckick on sign up to create your page.</P>
-	
-	<a href="{{url_for('sign_up')}}">sign_up</a>
-	
-	<br>
-	
-	<P>this is cursor information {{Cursor}}</P>
+<div class="container">
 
-	{% for article in articles %}
+    <h1>Welcome to Blog Manager</h1>
 
-	<h2>{{ article.title }}</h2>
+    {% if session.get('user_id') %}
 
-	<p>{{ article.content }}</p>
+        <p>
+            Welcome back, {{ session.get('username') }}!
+        </p>
 
-	<small>Author: {{ article.username }}</small>
+        <a href="{{ url_for('articles') }}">My Articles</a>
 
-	{% endfor %}
-	</div>
+    {% else %}
 
-</body>
-</html>
+        <p>Click Sign In to enter your account.</p>
+
+        <a href="{{ url_for('sign_in') }}">Sign In</a>
+
+        <br><br>
+
+        <p>Click Sign Up to create an account.</p>
+
+        <a href="{{ url_for('sign_up') }}">Sign Up</a>
+
+    {% endif %}
+
+    <hr>
+
+    <h2>Latest Articles</h2>
+
+    {% if articles %}
+
+        {% for article in articles %}
+
+            <article class="article">
+
+                <h3>{{ article['title'] }}</h3>
+
+                <p>{{ article['content'] }}</p>
+
+                <small>
+                    Author: {{ article['username'] }}
+                </small>
+
+            </article>
+
+            <hr>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No articles have been published yet.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+```
