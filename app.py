@@ -44,7 +44,26 @@ def make_sign_up():
     username = request.form.get("username_f")
     password = request.form.get("password_f")
     email = request.form.get("email_f")
+    
+    if not username or not password or not email:
+        flash("All fields are required.")
+        return redirect(url_for("sign_up"))
+    if len(username) > 50:
+        flash("username is too long.")
+        return redirect(url_for("sign_up"))
 
+    if len(email) > 254:
+        flash("email is too long.")
+        return redirect(url_for("sign_up"))
+
+    if len(password) < 8:
+        flash("password must be at least 8 chracters")
+        return redirect(url_for("sign_up"))
+    
+    if len(password) > 128:
+        flash("password is too long")
+        return redirect(url_for("sign_up"))
+    
     password_hash = generate_password_hash(password)
 
     connection = get_db_connection()
@@ -66,20 +85,19 @@ def check_sign_in():
 
     username = request.form.get("username_f")
     password = request.form.get("password_f")
-
-    connection = get_db_connection()
-
-    try:
-        user = connection.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
-
-        if user and check_password_hash(user["password_hash"], password):
-            session["user_id"] = user["id"]
-            session["username"] = user["username"]
-            return redirect(url_for("articles"))
-        flash("username or password incorrect.")
+    if not username or not password:
+        flash("username and password are required.")
         return redirect(url_for("sign_in"))
-    finally:
-        connection.close()
+
+    if len(username) > 50:
+        flash("invalid username or password.")
+        return redirect(url_for("sign_in"))
+
+    if len(password) > 128:
+        flash("invalid username or password.")
+        return redirect(url_for("sign_in"))
+
+    return check_sign_in_db(username, password)
 
 @app.route("/article_path")
 def article_path():
@@ -89,18 +107,28 @@ def article_path():
 @app.route("/make_article", methods = ["POST"])
 def make_article():
     
-    title = request.form.get("title_f").strip()
-    content = request.form.get("content_f").strip()
+    title = request.form.get("title_f", "").strip()
+    content = request.form.get("content_f", "").strip()
     user_id = session.get("user_id")
-    
+
     if not title or not content:
         flash("عنوان و محتوای مقاله نباید خالی باشد.")
         return redirect(url_for("articles"))
+    if len(title) > 100:
+        flash("طول عنوان بهتره کمتر از ۱۰۰ کاراکتر باشه")
+        return redirect(url_for("articles"))
+
+        if len(content) > 20000:
+            flash("طول عنوان مقاله نباید بیشتر از ۲۰۰۰۰ کاراکتر باشد.")
+            return redirect(url_for("articles"))
 
     if user_id is not None:
         make_article_db(user_id, title, content)
         return redirect(url_for("articles"))
 
+
+
+    
 
 @app.route("/delete_article/<int:article_id>", methods = ["POST"])
 def delete_article_route(article_id):
@@ -143,6 +171,8 @@ def update_article_route(article_id):
 def articles():
     user_id = session.get("user_id")
     user = session.get("username")
+    if user_id is None:
+        return redirect(url_for("sign_in"))
     articles = get_all_articles(user_id)
     return render_template("articls.html", articles = articles, user = user)
 
@@ -228,7 +258,20 @@ def make_article_db(user_id, title, content):
         connection.commit()
     finally:
         connection.close()
+def check_sign_in_db(username, password):
+        connection = get_db_connection()
 
+        try:
+            user = connection.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+
+            if user and check_password_hash(user["password_hash"], password):
+                session["user_id"] = user["id"]
+                session["username"] = user["username"]
+                return redirect(url_for("articles"))
+            flash("username or password incorrect.")
+            return redirect(url_for("sign_in"))
+        finally:
+            connection.close()
 
 
 if __name__ == "__main__":
